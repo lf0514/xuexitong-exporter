@@ -7,30 +7,27 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
       - name: Build APK from source snapshot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -e
-          curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/vrbnG/xuexitong-exporter-kit.zip"
-          unzip -q /tmp/kit.zip -d /tmp/kit
-          cd /tmp/kit/xuexitong-exporter/android
-          yes | sdkmanager --licenses >/dev/null || true
-          yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true
-          ln -sfn "$ANDROID_HOME" cmdline-tools
-          chmod +x gradlew make.sh
-          ./make.sh build webapk.conf
-          VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs)
-          cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk"
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if ! (set -x; curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/vrbnG/xuexitong-exporter-kit.zip" && unzip -q /tmp/kit.zip -d /tmp/kit && cd /tmp/kit/xuexitong-exporter/android && (yes | sdkmanager --licenses >/dev/null || true) && (yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true) && ln -sfn "$ANDROID_HOME" cmdline-tools && chmod +x gradlew make.sh && ./make.sh build webapk.conf && VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs) && cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk" && echo "VERSION=$VERSION" >> "$GITHUB_ENV") > /tmp/build.log 2>&1; then
+            tail -120 /tmp/build.log
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "构建失败 #${GITHUB_RUN_NUMBER}" --body-file /tmp/build.log || true
+            exit 1
+          fi
+          tail -20 /tmp/build.log
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,45 @@
+name: Build APK Release
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Build APK from source snapshot
+        run: |
+          set -e
+          curl -fL --retry 3 -o /tmp/kit.zip "https://aka.doubaocdn.com/s/9pGecMkzg0"
+          unzip -q /tmp/kit.zip -d /tmp/kit
+          cd /tmp/kit/xuexitong-exporter/android
+          yes | sdkmanager --licenses >/dev/null || true
+          yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true
+          ln -sfn "$ANDROID_HOME" cmdline-tools
+          chmod +x gradlew make.sh
+          ./make.sh build webapk.conf
+          VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs)
+          cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="v${VERSION}"
+          ASSET="xuexitong-helper-${TAG}.apk"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --title "学习通整理助手 ${TAG}" --notes "自动构建：原生设置页、检查更新（GitHub Releases）、外部链接 App 内浏览器选择器、首页改为 i.chaoxing.com 登录入口、页面可见性修正。"
+          fi

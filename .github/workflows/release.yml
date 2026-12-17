@@ -20,7 +20,7 @@ jobs:
       - name: Build APK from source snapshot
         run: |
           set -e
-          curl -fL --retry 3 -o /tmp/kit.zip "https://aka.doubaocdn.com/s/9pGecMkzg0"
+          curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/vrbnG/xuexitong-exporter-kit.zip"
           unzip -q /tmp/kit.zip -d /tmp/kit
           cd /tmp/kit/xuexitong-exporter/android
           yes | sdkmanager --licenses >/dev/null || true

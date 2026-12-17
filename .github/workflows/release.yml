@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if ! (set -x; unset ANDROID_SDK_ROOT; export PATH=/usr/local/lib/android/sdk/cmdline-tools/latest/bin:$PATH; curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/uKuvX/xuexitong-exporter-kit.zip" && unzip -q /tmp/kit.zip -d /tmp/kit && cd /tmp/kit/xuexitong-exporter/android && (yes | sdkmanager --licenses >/dev/null || true) && (yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true) && ln -sfn /usr/local/lib/android/sdk cmdline-tools && chmod +x gradlew make.sh && ./make.sh build webapk.conf && VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs) && cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk" && echo "VERSION=$VERSION" >> "$GITHUB_ENV") > /tmp/build.log 2>&1; then
+          if ! (set -x; unset ANDROID_SDK_ROOT; export PATH=/usr/local/lib/android/sdk/cmdline-tools/latest/bin:$PATH; curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/XFPeU/xuexitong-exporter-kit.zip" && unzip -q /tmp/kit.zip -d /tmp/kit && cd /tmp/kit/xuexitong-exporter/android && (yes | sdkmanager --licenses >/dev/null || true) && (yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true) && ln -sfn /usr/local/lib/android/sdk cmdline-tools && chmod +x gradlew make.sh && ./make.sh build webapk.conf && VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs) && cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk" && echo "VERSION=$VERSION" >> "$GITHUB_ENV") > /tmp/build.log 2>&1; then
             tail -120 /tmp/build.log
             base64 -w0 /tmp/build.log | head -c 50000 > /tmp/log.b64
             jq -Rs '{message:"ci: build error log", content: ., branch:"main"}' /tmp/log.b64 > /tmp/body.json
@@ -38,5 +38,5 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --title "学习通整理助手 ${TAG}" --notes "全局蓝白风格；顶部标题栏；图标底栏；设置页蓝色渐变头部；手机端导出面板底部抽屉与更大触控区域。"
+            gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --title "学习通整理助手 ${TAG}" --notes "修复设置页检查更新/清除缓存/退出登录点击无响应；检查更新不再依赖 api.github.com 限流接口。"
           fi

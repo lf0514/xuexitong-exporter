@@ -1,0 +1,55 @@
++ export ANDROID_HOME=/usr/local/lib/android/sdk
++ ANDROID_HOME=/usr/local/lib/android/sdk
++ export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
++ ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
++ export PATH=/usr/local/lib/android/sdk/cmdline-tools/latest/bin:/usr/local/lib/android/sdk/platform-tools:/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/usr/local/.ghcup/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++ PATH=/usr/local/lib/android/sdk/cmdline-tools/latest/bin:/usr/local/lib/android/sdk/platform-tools:/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/usr/local/.ghcup/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
++ curl -fL --retry 3 -X POST -o /tmp/kit.zip https://temp.sh/vrbnG/xuexitong-exporter-kit.zip
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0 26  6.27M  26  1.66M   0      0  1.62M      0   00:03   00:01   00:02  1.62M100  6.27M 100  6.27M   0      0  5.16M      0   00:01   00:01          1.62M100  6.27M 100  6.27M   0      0  5.16M      0   00:01   00:01          1.62M100  6.27M 100  6.27M   0      0  5.16M      0   00:01   00:01          1.62M
++ unzip -q /tmp/kit.zip -d /tmp/kit
++ cd /tmp/kit/xuexitong-exporter/android
++ yes
++ sdkmanager --licenses
+yes: standard output: Broken pipe
++ yes
++ sdkmanager platform-tools 'platforms;android-36' 'build-tools;35.0.0'
+yes: standard output: Broken pipe
++ ln -sfn /usr/local/lib/android/sdk cmdline-tools
++ chmod +x gradlew make.sh
++ ./make.sh build webapk.conf
+[0;34m[*][0m Using system JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+[0;34m[*][0m Using config: webapk.conf
+[0;32m[+][0m Application ID: com.xxtkit.webtoapk
+[0;32m[+][0m Display name changed to: 学习通整理助手
+[0;32m[+][0m versionCode: 5
+[0;32m[+][0m versionName: 1.1.3
+[0;32m[+][0m Icon updated successfully
+[0;32m[+][0m Updated mainURL to "https://i.chaoxing.com/"
+[0;32m[+][0m Updated confirmOpenInBrowser to false
+[0;32m[+][0m Added userscript: 学习通题目导出.user.js
+[0;34m[*][0m Building APK...
+[0;31m[!][0m Failed: ./gradlew assembleRelease --no-daemon --quiet
+Downloading https://services.gradle.org/distributions/gradle-8.11.1-all.zip
+.....................10%......................20%......................30%......................40%......................50%......................60%......................70%......................80%......................90%......................100%
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Could not determine the dependencies of task ':app:minifyReleaseWithR8'.
+> Several environment variables and/or system properties contain different paths to the SDK.
+  Please correct and use only one way to inject the SDK location.
+  
+  ANDROID_HOME: /tmp/kit/xuexitong-exporter/android/cmdline-tools
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  
+  It is recommended to use ANDROID_HOME as other methods are deprecated
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 22s

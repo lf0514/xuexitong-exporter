@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if ! (set -x; unset ANDROID_SDK_ROOT; export PATH=/usr/local/lib/android/sdk/cmdline-tools/latest/bin:$PATH; curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/ROpIZ/xuexitong-exporter-kit.zip" && unzip -q /tmp/kit.zip -d /tmp/kit && cd /tmp/kit/xuexitong-exporter/android && (yes | sdkmanager --licenses >/dev/null || true) && (yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true) && ln -sfn /usr/local/lib/android/sdk cmdline-tools && chmod +x gradlew make.sh && ./make.sh build webapk.conf && VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs) && cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk" && echo "VERSION=$VERSION" >> "$GITHUB_ENV") > /tmp/build.log 2>&1; then
+          if ! (set -x; unset ANDROID_SDK_ROOT; export PATH=/usr/local/lib/android/sdk/cmdline-tools/latest/bin:$PATH; curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/tuJEj/xuexitong-exporter-kit.zip" && unzip -q /tmp/kit.zip -d /tmp/kit && cd /tmp/kit/xuexitong-exporter/android && (yes | sdkmanager --licenses >/dev/null || true) && (yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true) && ln -sfn /usr/local/lib/android/sdk cmdline-tools && chmod +x gradlew make.sh && ./make.sh build webapk.conf && VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs) && cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk" && echo "VERSION=$VERSION" >> "$GITHUB_ENV") > /tmp/build.log 2>&1; then
             tail -120 /tmp/build.log
             base64 -w0 /tmp/build.log | head -c 50000 > /tmp/log.b64
             jq -Rs '{message:"ci: build error log", content: ., branch:"main"}' /tmp/log.b64 > /tmp/body.json
@@ -38,5 +38,5 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --title "学习通整理助手 ${TAG}" --notes "底栏“导出”直接展开导出面板；删除底栏“返回”按钮。"
+            gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --title "学习通整理助手 ${TAG}" --notes "修复登录子域被当成外链跳浏览器：passport2 等 chaoxing.com 子域全部留在 App 内。"
           fi

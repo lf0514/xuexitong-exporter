@@ -1,0 +1,21 @@
+# 构建产物
+*.apk
+dist/
+build/
+android/app/
+android/build/
+android/xxtkit.apk
+android/config.gradle
+# 生成的用户脚本副本（由 userscript/build.sh 产出）
+android/scripts/
+# 工具链与缓存
+android/jvm/
+android/cmdline-tools/
+android/.gradle/
+android/.gradle-cache/
+.gradle/
+# 调试与依赖
+build-error.log
+node_modules/
+__pycache__/
+*.pyc

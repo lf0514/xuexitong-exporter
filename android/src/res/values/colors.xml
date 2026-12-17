@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#2563EB</color>
+    <color name="colorPrimaryDark">#1D4ED8</color>
+    <color name="colorAccent">#3B82F6</color>
+
+    <color name="textColorPrimary">#000000</color>
+    <color name="windowBackgroundColor">#FFFFFF</color>
+
+    <color name="navBarBackground">#FFFFFF</color>
+    <color name="navBarDivider">#E5EAF3</color>
+    <color name="navBarText">#2563EB</color>
+
+    <color name="settingsBg">#F3F6FB</color>
+    <color name="settingsCard">#FFFFFF</color>
+    <color name="settingsText">#0F172A</color>
+    <color name="settingsSubtext">#64748B</color>
+    <color name="settingsAccent">#2563EB</color>
+    <color name="settingsDivider">#E8EDF5</color>
+    <color name="settingsChip">#EAF2FE</color>
+</resources>

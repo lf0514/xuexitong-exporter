@@ -1,6 +1,0 @@
-{
-  "version": "1.2.3",
-  "apk": "https://github.com/lf0514/xuexitong-exporter/releases/download/v1.2.3/xuexitong-helper-v1.2.3.apk",
-  "apk_cdn": "https://cdn.jsdelivr.net/gh/lf0514/xuexitong-exporter@v1.2.3/apk/xuexitong-helper-v1.2.3.apk",
-  "notes": "检查更新提速；应用内显示下载进度。"
-}

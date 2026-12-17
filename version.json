@@ -1,0 +1,6 @@
+{
+  "version": "1.2.3",
+  "apk": "https://github.com/lf0514/xuexitong-exporter/releases/download/v1.2.3/xuexitong-helper-v1.2.3.apk",
+  "apk_cdn": "https://cdn.jsdelivr.net/gh/lf0514/xuexitong-exporter@v1.2.3/apk/xuexitong-helper-v1.2.3.apk",
+  "notes": "检查更新改为多源并发提速；应用内下载显示进度，优先走 CDN 镜像。"
+}

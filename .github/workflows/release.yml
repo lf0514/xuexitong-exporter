@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if ! (set -x; unset ANDROID_SDK_ROOT; export PATH=/usr/local/lib/android/sdk/cmdline-tools/latest/bin:$PATH; curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/MlOEu/xuexitong-exporter-kit.zip" && unzip -q /tmp/kit.zip -d /tmp/kit && cd /tmp/kit/xuexitong-exporter/android && (yes | sdkmanager --licenses >/dev/null || true) && (yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true) && ln -sfn /usr/local/lib/android/sdk cmdline-tools && chmod +x gradlew make.sh && ./make.sh build webapk.conf && VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs) && cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk" && echo "VERSION=$VERSION" >> "$GITHUB_ENV") > /tmp/build.log 2>&1; then
+          if ! (set -x; unset ANDROID_SDK_ROOT; export PATH=/usr/local/lib/android/sdk/cmdline-tools/latest/bin:$PATH; curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/AJQnR/xuexitong-exporter-kit.zip" && unzip -q /tmp/kit.zip -d /tmp/kit && cd /tmp/kit/xuexitong-exporter/android && (yes | sdkmanager --licenses >/dev/null || true) && (yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true) && ln -sfn /usr/local/lib/android/sdk cmdline-tools && chmod +x gradlew make.sh && ./make.sh build webapk.conf && VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs) && cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk" && echo "VERSION=$VERSION" >> "$GITHUB_ENV" && cp xxtkit.apk /tmp/xuexitong-helper-v${VERSION}.apk) > /tmp/build.log 2>&1; then
             tail -120 /tmp/build.log
             base64 -w0 /tmp/build.log | head -c 50000 > /tmp/log.b64
             jq -Rs '{message:"ci: build error log", content: ., branch:"main"}' /tmp/log.b64 > /tmp/body.json
@@ -28,15 +28,33 @@ jobs:
             exit 1
           fi
           tail -20 /tmp/build.log
-      - name: Publish GitHub Release
+      - name: Publish mirrors and GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
           TAG="v${VERSION}"
           ASSET="xuexitong-helper-${TAG}.apk"
+          git clone -q "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY" /tmp/repo
+          mkdir -p /tmp/repo/apk
+          cp "/tmp/xuexitong-helper-${TAG}.apk" "/tmp/repo/apk/${ASSET}"
+          cat > /tmp/repo/version.json <<EOF
+          {
+            "version": "${VERSION}",
+            "apk": "https://github.com/$GITHUB_REPOSITORY/releases/download/${TAG}/${ASSET}",
+            "apk_cdn": "https://cdn.jsdelivr.net/gh/$GITHUB_REPOSITORY@${TAG}/apk/${ASSET}",
+            "notes": "检查更新提速；应用内显示下载进度。"
+          }
+          EOF
+          cd /tmp/repo
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add apk version.json
+          git commit -m "release: publish ${TAG} apk [skip ci]" || true
+          git push -q origin HEAD:main || true
+          cd "$GITHUB_WORKSPACE"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --title "学习通整理助手 ${TAG}" --notes "底栏精简为 首页/整理/设置；整理打开全屏工作台；内嵌脚本同步为蓝白 v2.2.0。"
+            gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --title "学习通整理助手 ${TAG}" --notes "多源并发检查更新；应用内直连下载并显示进度，优先 CDN 镜像。"
           fi

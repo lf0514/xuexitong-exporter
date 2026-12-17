@@ -16,12 +16,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Build APK from source snapshot
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if ! (set -x; curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/vrbnG/xuexitong-exporter-kit.zip" && unzip -q /tmp/kit.zip -d /tmp/kit && cd /tmp/kit/xuexitong-exporter/android && (yes | sdkmanager --licenses >/dev/null || true) && (yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true) && ln -sfn "$ANDROID_HOME" cmdline-tools && chmod +x gradlew make.sh && ./make.sh build webapk.conf && VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs) && cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk" && echo "VERSION=$VERSION" >> "$GITHUB_ENV") > /tmp/build.log 2>&1; then
+          if ! (set -x; export ANDROID_HOME=/usr/local/lib/android/sdk; export ANDROID_SDK_ROOT=$ANDROID_HOME; export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH; curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/vrbnG/xuexitong-exporter-kit.zip" && unzip -q /tmp/kit.zip -d /tmp/kit && cd /tmp/kit/xuexitong-exporter/android && (yes | sdkmanager --licenses >/dev/null || true) && (yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true) && ln -sfn "$ANDROID_HOME" cmdline-tools && chmod +x gradlew make.sh && ./make.sh build webapk.conf && VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs) && cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk" && echo "VERSION=$VERSION" >> "$GITHUB_ENV") > /tmp/build.log 2>&1; then
             tail -120 /tmp/build.log
             base64 -w0 /tmp/build.log | head -c 50000 > /tmp/log.b64
             jq -Rs '{message:"ci: build error log", content: ., branch:"main"}' /tmp/log.b64 > /tmp/body.json

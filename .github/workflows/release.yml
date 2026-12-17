@@ -20,7 +20,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if ! (set -x; export ANDROID_HOME=/usr/local/lib/android/sdk; export ANDROID_SDK_ROOT=$ANDROID_HOME; export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH; curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/vrbnG/xuexitong-exporter-kit.zip" && unzip -q /tmp/kit.zip -d /tmp/kit && cd /tmp/kit/xuexitong-exporter/android && (yes | sdkmanager --licenses >/dev/null || true) && (yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true) && ln -sfn "$ANDROID_HOME" cmdline-tools && chmod +x gradlew make.sh && ./make.sh build webapk.conf && VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs) && cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk" && echo "VERSION=$VERSION" >> "$GITHUB_ENV") > /tmp/build.log 2>&1; then
+          if ! (set -x; unset ANDROID_SDK_ROOT; export PATH=/usr/local/lib/android/sdk/cmdline-tools/latest/bin:$PATH; curl -fL --retry 3 -X POST -o /tmp/kit.zip "https://temp.sh/vrbnG/xuexitong-exporter-kit.zip" && unzip -q /tmp/kit.zip -d /tmp/kit && cd /tmp/kit/xuexitong-exporter/android && (yes | sdkmanager --licenses >/dev/null || true) && (yes | sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" >/dev/null || true) && ln -sfn /usr/local/lib/android/sdk cmdline-tools && chmod +x gradlew make.sh && ./make.sh build webapk.conf && VERSION=$(grep -E '^versionName' webapk.conf | head -1 | cut -d= -f2 | xargs) && cp xxtkit.apk "$GITHUB_WORKSPACE/xuexitong-helper-v${VERSION}.apk" && echo "VERSION=$VERSION" >> "$GITHUB_ENV") > /tmp/build.log 2>&1; then
             tail -120 /tmp/build.log
             base64 -w0 /tmp/build.log | head -c 50000 > /tmp/log.b64
             jq -Rs '{message:"ci: build error log", content: ., branch:"main"}' /tmp/log.b64 > /tmp/body.json
@@ -38,5 +38,5 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --title "学习通整理助手 ${TAG}" --notes "自动构建：原生设置页、检查更新（GitHub Releases）、外部链接 App 内浏览器选择器、首页改为 i.chaoxing.com 登录入口、页面可见性修正。"
+            gh release create "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --title "学习通整理助手 ${TAG}" --notes "原生设置页、App 内检查更新、外部链接 App 内浏览器选择、首页改为 i.chaoxing.com 登录入口、修复白屏。"
           fi
